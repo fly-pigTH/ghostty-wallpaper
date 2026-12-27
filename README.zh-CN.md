@@ -6,7 +6,10 @@
 
 在富士山下跑测试，按 **⌘ N** 开个新窗口看日志，抬头是卡帕多奇亚的热气球。切回去，山还在。
 
-![靠窗位的 Ghostty 终端交互预览](examples/preview-zh.png)
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="examples/preview-zh.png">
+  <img src="examples/preview-zh.gif" alt="四扇 Ghostty 窗口轮流展示风景，右下角标出每一站的位置" width="900">
+</picture>
 
 **这一站在哪里？** 右下角题字上方有一张小世界地图，琥珀色圆点标出风景的大致位置。地图画在背景副本里，所有终端行都能照常输入。想看得更清楚，打开 `ghostbg pick` 就能看到更亮的地图。
 

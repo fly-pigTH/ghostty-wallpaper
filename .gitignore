@@ -13,6 +13,8 @@
 *.[jJ][pP][eE][gG].json
 *.[pP][nN][gG].json
 # Only screenshots of the four original illustrations are public.
+!/examples/preview-en.gif
+!/examples/preview-zh.gif
 !/examples/preview-en.png
 !/examples/preview-zh.png
 !/examples/picker-en.png
