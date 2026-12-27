@@ -1,0 +1,440 @@
+#!/bin/zsh -f
+# Ghostty opens the background before spawning the shell. Keep its path
+# constant and prepare one complete file for the next terminal surface.
+emulate -LR zsh
+setopt err_exit no_unset
+umask 077
+zmodload zsh/files
+zmodload zsh/system
+
+readonly project=${0:A:h}
+readonly renderer=$project/.build/signature
+readonly picker=$project/.build/picker
+readonly root=$HOME/.local/state/ghostty-wallpaper
+readonly cache=$root/signatures
+readonly slot=$root/next-image state=$root/state
+readonly surface=${GHOSTTY_SURFACE_ID:-}
+typeset -a photos seen windows
+mode=off
+folder=$HOME/.config/ghostty/wallpapers
+queued=''
+current=''
+pinned=''
+
+# Resolve the language once for both Zsh and the optional Swift renderer.
+# Keep paths, state records, command names and configuration lines literal.
+case ${GHOSTBG_LANG:-${LC_ALL:-${LC_MESSAGES:-${LANG:-en}}}} in
+  [zZ][hH]*) export GHOSTBG_LANG=zh ;;
+  *) export GHOSTBG_LANG=en ;;
+esac
+
+say() {
+  if [[ $GHOSTBG_LANG == zh ]]; then print -r -- "$2"; else print -r -- "$1"; fi
+}
+
+fail() { say "ghostbg: $1" "ghostbg: $2" >&2; exit 1; }
+
+usage() {
+  say 'See the world while you code.
+
+ghostbg places [query]   Search the offline catalog in English or Chinese
+ghostbg init [folder]    Enable rotation and print setup instructions
+ghostbg list             List photos (* current, > upcoming)
+ghostbg current          Show the photo recorded for this surface
+ghostbg upcoming         Show the next selection
+ghostbg pick             Open the Mac photo picker
+ghostbg set <photo>      Queue a relative path or unique filename
+ghostbg next             Pick a different photo for the next terminal
+ghostbg back             Queue the last different photo still available
+ghostbg pin [photo]      Keep a photo for every new terminal
+ghostbg unpin            Resume the shuffle
+ghostbg style [name]     Show or set the style (focus, comfort, vivid)
+ghostbg refresh          Rescan and update the queued copy
+ghostbg sign             Cache copies of all credited photos
+ghostbg credit [photo]   Show credits for this surface or a selected photo
+ghostbg off              Use a plain background for new surfaces
+
+Set GHOSTBG_LANG=en or GHOSTBG_LANG=zh to override the system language.' \
+  '写代码的时候，去看看这个世界。
+
+ghostbg places [关键词]   浏览离线作品清单，支持中英文搜索
+ghostbg init [目录]       开启轮换，显示配置步骤
+ghostbg list              列出本地照片（* 当前，> 下一张）
+ghostbg current           查看当前窗口、标签页或分屏的照片
+ghostbg upcoming          预告下一张照片
+ghostbg pick              打开 Mac 选图窗口
+ghostbg set <照片>        用相对路径或唯一文件名指定下一张
+ghostbg next              重新抽取下一张
+ghostbg back              指定最近用过、与当前不同的照片为下一张
+ghostbg pin [照片]        为新开的终端固定当前或指定照片
+ghostbg unpin             取消固定，继续轮换
+ghostbg style [样式]      查询或切换样式（focus、comfort、vivid）
+ghostbg refresh           重新扫描图库，更新下一张照片的副本
+ghostbg sign              为能匹配署名的照片预先生成本地副本
+ghostbg credit [照片]     查询当前或指定照片的署名与原作链接
+ghostbg off               暂停轮换，新开的终端将使用纯色背景
+
+可用 GHOSTBG_LANG=zh 或 GHOSTBG_LANG=en 指定语言，默认跟随系统。'
+}
+
+action=${1:-list}
+case $action in
+  -h|--help|help) usage; exit 0 ;;
+  --startup)
+    [[ -r $state && $surface =~ '^0x[[:xdigit:]]{1,16}$' ]] || exit 0 ;;
+  pick)
+    (( $# == 1 )) || fail 'Usage: ghostbg pick' '用法：ghostbg pick'
+    [[ -x $picker ]] || fail 'Run make in the project folder to build the photo picker.' \
+      '请先在项目目录运行 make，编译选图窗口。'
+    # The picker calls us back. Do not hold a lock while waiting for a choice.
+    exec "$picker" "$project/ghostbg" "$project/catalog.json" ;;
+  places)
+    (( $# <= 2 )) || fail 'Usage: ghostbg places [query]' '用法：ghostbg places [关键词]'
+    [[ -x $renderer ]] || fail 'Run make in the project folder to browse the catalog.' \
+      '请先在项目目录运行 make，再浏览作品清单。'
+    exec "$renderer" "$project/catalog.json" --places "${2-}" ;;
+  init) (( $# <= 2 )) || fail 'Usage: ghostbg init [folder]' '用法：ghostbg init [目录]' ;;
+  set) (( $# == 2 )) && [[ -n $2 ]] || fail 'Usage: ghostbg set <photo>' '用法：ghostbg set <照片>' ;;
+  pin)
+    if (( $# > 2 )) || [[ $# == 2 && -z $2 ]]; then
+      fail 'Usage: ghostbg pin [photo]' '用法：ghostbg pin [照片]'
+    fi ;;
+  style)
+    if (( $# == 1 )); then
+      action=show-style
+    elif (( $# != 2 )) || [[ $2 != (focus|comfort|vivid) ]]; then
+      fail 'Usage: ghostbg style [focus|comfort|vivid]' '用法：ghostbg style [focus|comfort|vivid]'
+    fi ;;
+  credit) (( $# <= 2 )) || fail 'Usage: ghostbg credit [photo]' '用法：ghostbg credit [照片]' ;;
+  list|current|upcoming|next|back|unpin|refresh|sign|off|--picker-list)
+    (( $# <= 1 )) || fail 'Too many arguments. Try ghostbg help.' '参数过多。请运行 ghostbg help 查看用法。' ;;
+  *)
+    (( $# == 1 )) && [[ -n $1 && $1 != -* ]] || fail 'Try ghostbg help.' '请运行 ghostbg help 查看用法。'
+    action=set
+    set -- set "$1" ;;
+esac
+
+# Store literal paths, never shell expressions. Each record occupies one line.
+read_state() {
+  local line
+  [[ -f $state ]] || return 0
+  for line in ${(f)"$(<"$state")"}; do
+    case $line in
+      'folder '*) folder=${line#folder } ;;
+      'mode '*) mode=${line#mode } ;;
+      'style '(focus|comfort|vivid)) GHOSTBG_STYLE=${line#style } ;;
+      'pinned '*) pinned=${line#pinned } ;;
+      'queued '*) queued=${line#queued } ;;
+      'seen '*) seen+=("${line#seen }") ;;
+      'window '*) windows+=("${line#window }") ;;
+    esac
+  done
+}
+
+# Only regular, non-hidden files. **/ does not descend into symlinked folders.
+# Check signatures without starting a decoder for every file on each launch.
+scan() {
+  local f rel header bytes
+  [[ $folder == /* && $folder != *[[:cntrl:]]* && -d $folder ]] || return 0
+  for f in "$folder"/**/*(N.); do
+    rel=${f#"$folder"/}
+    [[ -r $f && $rel != *[[:cntrl:]]* ]] || continue
+    case ${rel:e:l} in
+      png|jpg|jpeg) ;;
+      *) continue ;;
+    esac
+    sysread -s 24 -c bytes header 2>/dev/null < "$f" || continue
+    (( bytes == 24 )) || continue
+    case ${rel:e:l} in
+      png) [[ $header == $'\x89PNG\r\n\x1a\n\x00\x00\x00\x0dIHDR'* ]] || continue ;;
+      *)   [[ $header == $'\xff\xd8\xff'* ]] || continue ;;
+    esac
+    photos+=("$rel")
+  done
+}
+
+# Window records are newest first. Never substitute a similar filename.
+previous_photo() {
+  local entry f
+  for entry in "$windows[@]"; do
+    f=${entry#* }
+    if [[ -n $f && $f != "$current" ]] && (( ${photos[(Ie)$f]} )); then
+      picked=$f
+      return 0
+    fi
+  done
+  fail 'No different photo from your recent windows is still available.' \
+    '最近用过的照片中，没有与当前不同且仍在图库中的照片。'
+}
+
+# Match a complete path first. Short names are convenient but must be unique.
+select_photo() {
+  local key=$1 f
+  local -a matches
+  for f in "$photos[@]"; do
+    if [[ $f == "$key" ]]; then picked=$f; return 0; fi
+    if [[ ${f:t} == "$key" || ${f:r} == "$key" || ${f:t:r} == "$key" ]]; then
+      matches+=("$f")
+    fi
+  done
+  (( $#matches )) || fail 'Photo not found. Run ghostbg list for relative paths.' \
+    '未找到照片。请运行 ghostbg list 查看相对路径。'
+  (( $#matches == 1 )) || fail 'Ambiguous name. Use the full relative path with its extension.' \
+    '有多张同名照片。请使用带扩展名的完整相对路径。'
+  picked=$matches[1]
+}
+
+# Only a displayed image counts toward a round. Newly discovered files
+# immediately join the pool, even if the round is already in progress.
+draw() {
+  local f last=${windows[1]-}
+  local -a pool candidates
+  last=${last#* }
+  for f in "$photos[@]"; do
+    (( ${seen[(Ie)$f]} )) || pool+=("$f")
+  done
+  if (( ! $#pool )); then
+    seen=()
+    for f in "$photos[@]"; do
+      [[ $f == "$last" && $#photos -gt 1 ]] || pool+=("$f")
+    done
+  fi
+  if [[ $action == next && $#photos -gt 1 ]]; then
+    for f in "$pool[@]"; do
+      [[ $f == "$queued" ]] || candidates+=("$f")
+    done
+    if (( ! $#candidates )); then
+      for f in "$photos[@]"; do
+        [[ $f == "$queued" ]] || candidates+=("$f")
+      done
+    fi
+    pool=("$candidates[@]")
+  fi
+  if (( $#pool )); then picked=$pool[1+RANDOM%$#pool]; fi
+}
+
+# Render only a local copy. A missing credit leaves the photo untouched.
+signed_copy() {
+  local name
+  REPLY=''
+  [[ -d $cache ]] || zf_mkdir -p -- "$cache" || return 1
+  [[ -O $cache && ! -L $cache ]] || return 1
+  name=$("$renderer" "$project/catalog.json" "$1" "$cache") || return 1
+  [[ -n $name ]] || return 0
+  [[ $name != */* && -f $cache/$name && -s $cache/$name && ! -L $cache/$name ]] || return 1
+  REPLY=$cache/$name
+}
+
+prepare() {
+  if [[ -n $picked ]]; then
+    local source=$folder/$picked REPLY
+    [[ -f $source && ! -L $source ]] || fail 'Photo moved. Please retry.' '照片位置已变动，请重试。'
+    if [[ -x $renderer ]]; then
+      if signed_copy "$source"; then
+        source=${REPLY:-$source}
+      else
+        say "Using the original image for $picked." "将使用原图 $picked。" >&2
+      fi
+    fi
+    # Copy bytes only. Cloning a Finder-locked photo can lock our queue file too.
+    /bin/cat "$source" > "$stage/image" || fail 'Could not cache the image.' '无法缓存照片。'
+  else
+    # A single transparent RGBA pixel keeps the configured path valid.
+    print -rn -- 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAAC0lEQVR4nGNgAAIAAAUAAXpeqz8AAAAASUVORK5CYII=' |
+      /usr/bin/base64 -D > "$stage/image"
+  fi
+  zf_chmod 600 "$stage/image"
+  zf_mv -f -- "$stage/image" "$slot"
+}
+
+save_state() {
+  local entry
+  {
+    print -rl -- "mode $mode" "folder $folder" "queued $picked" "style $GHOSTBG_STYLE" "pinned $pinned"
+    for entry in "$seen[@]"; do print -r -- "seen $entry"; done
+    for entry in "$windows[@]"; do print -r -- "window $entry"; done
+  } > "$stage/state"
+  zf_mv -f -- "$stage/state" "$state"
+}
+
+# Readers can query a fresh install without creating state.
+if [[ $action == (list|current|upcoming|credit|show-style|--picker-list) ]]; then
+  if [[ -f $root/lock ]]; then
+    zsystem flock -r -t 1 -i 0.01 -f fd "$root/lock" || fail 'Another selection is in progress. Please retry.' \
+      '另一个终端正在选图，请重试。'
+  fi
+else
+  [[ -d $root ]] || zf_mkdir -p -- "$root"
+  [[ ! -L $root && -O $root ]] || fail 'Use a private state directory owned by your account.' \
+    '请使用当前账户拥有的私有状态目录，不能使用符号链接。'
+  [[ -e $root/lock ]] || : >> "$root/lock"
+  zsystem flock -t 1 -i 0.01 -f fd "$root/lock" || fail 'Another selection is in progress. Please retry.' \
+    '另一个终端正在选图，请重试。'
+fi
+export GHOSTBG_STYLE=comfort
+read_state
+for entry in "$windows[@]"; do
+  if [[ -n $surface && $entry == "$surface "* ]]; then
+    [[ $action != --startup ]] || exit 0
+    current=${entry#* }
+    break
+  fi
+done
+
+case $action in
+  show-style) print -r -- "$GHOSTBG_STYLE"; exit 0 ;;
+  style) GHOSTBG_STYLE=$2 ;;
+  --picker-list)
+    [[ $mode == on ]] || fail 'Run ghostbg init first.' '请先运行 ghostbg init。'
+    scan
+    (( $#photos )) || fail "No PNG or JPEG photos found in $folder" "在 $folder 中未找到 PNG 或 JPEG 照片。"
+    # scan rejects control characters, so tab-delimited fields stay unambiguous.
+    for f in "$photos[@]"; do
+      active=0 upcoming=0 fixed=0
+      [[ $f != "$current" ]] || active=1
+      [[ $f != "$queued" ]] || upcoming=1
+      [[ $f != "$pinned" ]] || fixed=1
+      printf '%s\t%s\t%d\t%d\t%d\n' "$f" "$folder/$f" "$active" "$upcoming" "$fixed"
+    done
+    exit 0 ;;
+  credit)
+    [[ -x $renderer ]] || fail 'Run make in the project folder to enable credits.' \
+      '请先在项目目录运行 make，再查询摄影署名。'
+    [[ -n ${2:-$current} ]] || fail 'No current photo. Try ghostbg credit <photo>.' \
+      '当前终端没有照片。请用 ghostbg credit <照片> 指定照片。'
+    scan
+    if [[ -n ${2-} ]]; then
+      select_photo "$2"
+    else
+      # Never attach the credit of a similar filename to an existing window.
+      (( ${photos[(Ie)$current]} )) || fail 'The current photo is no longer in this gallery.' \
+        '当前终端使用的照片已不在图库中。'
+      picked=$current
+    fi
+    exec "$renderer" "$project/catalog.json" "$folder/$picked" --credit ;;
+  sign)
+    [[ $mode == on ]] || fail 'Run ghostbg init first.' '请先运行 ghostbg init。'
+    [[ -x $renderer ]] || fail 'Run make in the project folder to enable signatures.' \
+      '请先在项目目录运行 make，再生成带署名的副本。'
+    # A long batch must not hold the queue lock while terminals open.
+    zsystem flock -u $fd
+    scan
+    count=0 skipped=0 errors=0
+    for f in "$photos[@]"; do
+      if signed_copy "$folder/$f"; then
+        if [[ -n $REPLY ]]; then (( ++count )); else (( ++skipped )); fi
+      else
+        say "Could not sign $f" "无法为 $f 添加署名。" >&2
+        (( ++errors ))
+      fi
+    done
+    say "Signed: $count    No credit: $skipped    Errors: $errors" \
+      "已署名 $count 张    无署名 $skipped 张    出错 $errors 张"
+    if (( errors )); then
+      "$project/ghostbg" refresh
+      exit 1
+    fi
+    exec "$project/ghostbg" refresh ;;
+  current) say "${current:-No photo recorded for this surface}" "${current:-当前终端没有照片记录}"; exit 0 ;;
+  upcoming) say "${queued:-plain background}" "${queued:-纯色背景}"; exit 0 ;;
+  list)
+    scan
+    for f in "$photos[@]"; do
+      mark=''
+      [[ $f != "$current" ]] || mark='*'
+      [[ $f != "$queued" ]] || mark+='>'
+      printf '%-2s %s\n' "$mark" "$f"
+    done
+    (( $#photos )) || say "No PNG or JPEG photos found in $folder" "在 $folder 中未找到 PNG 或 JPEG 照片。"
+    exit 0 ;;
+  init)
+    if (( $# == 2 )); then
+      [[ -n $2 ]] || fail 'Invalid folder name.' '目录名无效。'
+      requested=${2:a}
+      [[ $requested != *[[:cntrl:]]* ]] || fail 'Invalid folder name.' '目录名无效。'
+      # Window records are paths relative to this gallery only.
+      [[ $requested == "$folder" ]] || { seen=(); queued=''; windows=(); pinned=''; }
+      folder=$requested
+    fi
+    [[ -d $folder ]] || zf_mkdir -p -- "$folder"
+    mode=on ;;
+  off) mode=off; seen=(); pinned='' ;;
+  --startup) [[ $mode == on ]] || exit 0 ;;
+  *) [[ $mode == on ]] || fail 'Run ghostbg init first.' '请先运行 ghostbg init。' ;;
+esac
+
+picked=''
+if [[ $mode == on ]]; then
+  scan
+  # If a pinned original is removed, return to the remaining gallery.
+  if [[ -n $pinned ]] && (( ! ${photos[(Ie)$pinned]} )); then pinned=''; fi
+  case $action in
+    --startup)
+      # Keep lookups bounded without inspecting processes or terminal text.
+      windows=( "$surface $queued" "${(@)windows[1,255]}" )
+      windows=("${(@)windows:#}")
+      if [[ -n $queued ]] && (( ! ${seen[(Ie)$queued]} )); then seen+=("$queued"); fi
+      if [[ -n $pinned ]]; then picked=$pinned; else draw; fi ;;
+    pin)
+      if (( $# == 2 )); then
+        select_photo "$2"
+      else
+        picked=${current:-$queued}
+        [[ -n $picked ]] && (( ${photos[(Ie)$picked]} )) || fail \
+          'No photo to pin. Try ghostbg pin <photo>.' '没有可固定的照片。请用 ghostbg pin <照片> 指定照片。'
+      fi
+      pinned=$picked ;;
+    back) previous_photo; pinned='' ;;
+    set) select_photo "$2"; pinned='' ;;
+    next) draw; pinned='' ;;
+    unpin)
+      if [[ -z $pinned && -n $queued ]] && (( ${photos[(Ie)$queued]} )); then picked=$queued; else draw; fi
+      pinned='' ;;
+    init|refresh|style)
+      if [[ -n $queued ]] && (( ${photos[(Ie)$queued]} )); then picked=$queued; else draw; fi ;;
+  esac
+fi
+
+[[ ! -d $slot && ! -d $state ]] || fail 'A directory is blocking the queue or state file.' \
+  '同名目录占用了下一张照片或状态文件的路径。'
+readonly stage=$root/.stage-$$-$RANDOM
+zf_mkdir -- "$stage"
+trap 'zf_rm -f -- "$stage/image" "$stage/state"; zf_rmdir -- "$stage"' EXIT
+# A style preference alone should not create or replace a paused queue.
+# Re-read a single-photo library too, in case a file was replaced in place.
+if [[ $mode == on || $action == off ]] && \
+   [[ $action != --startup || -n $picked || -n $queued || ! -s $slot ]]; then
+  prepare
+fi
+save_state
+case $action in
+  --startup) ;;
+  off) say 'Rotation paused. New surfaces will have a plain background.' '已暂停轮换。新开的终端将使用纯色背景。' ;;
+  style)
+    say "Style: $GHOSTBG_STYLE" "样式：$GHOSTBG_STYLE"
+    [[ -x $renderer ]] || say 'Rotation still works. Run make to style credited photos, then ./ghostbg refresh for an active gallery.' \
+      '照片仍可轮换。请在项目目录运行 make 为有署名的照片启用样式。若已开启轮换，请执行 ./ghostbg refresh。' >&2 ;;
+  *)
+    say "Folder: $folder" "图库目录：$folder"
+    say "Photos: $#photos    Next: ${picked:-plain background}" "共 $#photos 张照片    下一张：${picked:-纯色背景}"
+    if [[ -n $pinned ]]; then say "Pinned: $pinned" "已固定：$pinned"; fi
+    if [[ $action == init ]]; then
+      if [[ -x $renderer ]]; then
+        say 'Signatures enabled. Run ./ghostbg sign from the project folder to prepare all photos.' \
+          '已启用摄影署名。在项目目录运行 ./ghostbg sign 可预先为整个图库生成带署名的副本。'
+      else
+        say 'Run make in the project folder and then ghostbg sign to enable credits.' \
+          '如需摄影署名，请在项目目录运行 make 和 ./ghostbg sign。'
+      fi
+      say 'Add these lines to the Ghostty configuration' '将以下设置合并到 Ghostty 配置文件中'
+      print -r -- 'background-image = ~/.local/state/ghostty-wallpaper/next-image'
+      print -r -- 'background-image-opacity = 0.37'
+      print -r -- 'background-image-position = bottom-right'
+      print -r -- 'background-image-fit = cover'
+      print -r -- 'background-image-repeat = false'
+      say 'Add this line to ~/.zshrc' '在 ~/.zshrc 中加入以下一行'
+      # %q can escape individual bytes inside UTF-8 characters in the C locale.
+      hook=$project/hook.zsh
+      print -r -- "source ${(qq)hook}"
+    fi ;;
+esac

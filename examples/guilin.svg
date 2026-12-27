@@ -1,0 +1,216 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="1920" height="1080" viewBox="0 0 1600 900">
+  <title>First light on the Li River · 漓江晨光</title>
+  <defs>
+    <linearGradient id="paper" x2="0" y2="1">
+      <stop stop-color="#397c7d"/><stop offset=".36" stop-color="#9dc3ac"/>
+      <stop offset=".66" stop-color="#f1dba5"/><stop offset="1" stop-color="#ffb869"/>
+    </linearGradient>
+    <radialGradient id="dawn">
+      <stop stop-color="#fffac8"/><stop offset=".27" stop-color="#ffe88c" stop-opacity=".92"/>
+      <stop offset=".69" stop-color="#ffc667" stop-opacity=".43"/><stop offset="1" stop-color="#ffd688" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="pearl" x2=".2" y2="1">
+      <stop stop-color="#fffcdd"/><stop offset="1" stop-color="#fff3a9"/>
+    </linearGradient>
+    <linearGradient id="distant" x2="0" y2="1">
+      <stop stop-color="#91aa8e"/><stop offset=".52" stop-color="#c3be8c"/><stop offset="1" stop-color="#ffdf9c"/>
+    </linearGradient>
+    <linearGradient id="pale" x2=".04" y2="1">
+      <stop stop-color="#4b8b7c"/><stop offset=".47" stop-color="#79a186"/><stop offset="1" stop-color="#ebdb99"/>
+    </linearGradient>
+    <linearGradient id="jade" x1=".37" x2=".32" y2="1">
+      <stop stop-color="#175a5b"/><stop offset=".45" stop-color="#27756a"/>
+      <stop offset=".72" stop-color="#408876"/><stop offset="1" stop-color="#b5c79b"/>
+    </linearGradient>
+    <linearGradient id="ink" x1=".31" x2=".15" y2="1">
+      <stop stop-color="#103c49"/><stop offset=".75" stop-color="#135458"/><stop offset="1" stop-color="#558777"/>
+    </linearGradient>
+    <linearGradient id="moss" x2="0" y2="1">
+      <stop stop-color="#bfc772"/><stop offset=".47" stop-color="#72a664"/><stop offset="1" stop-color="#437e63" stop-opacity=".18"/>
+    </linearGradient>
+    <linearGradient id="fog" x2="1" y2="0">
+      <stop stop-color="#ffebbd" stop-opacity="0"/><stop offset=".48" stop-color="#fff4c7" stop-opacity=".89"/>
+      <stop offset="1" stop-color="#ffe89a" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="water" x2="0" y2="1">
+      <stop stop-color="#fff3b3"/><stop offset=".25" stop-color="#a3be8b"/><stop offset=".72" stop-color="#28716a"/>
+      <stop offset="1" stop-color="#124a51"/>
+    </linearGradient>
+    <radialGradient id="sunline" cy="0">
+      <stop stop-color="#ffef94"/><stop offset=".59" stop-color="#ffcd66" stop-opacity=".69"/>
+      <stop offset="1" stop-color="#ffce62" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="lantern">
+      <stop stop-color="#fff1a2"/><stop offset=".37" stop-color="#ffb337" stop-opacity=".95"/>
+      <stop offset="1" stop-color="#ff701d" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- Steep limestone faces, with narrow seams of morning light. -->
+    <g id="hills">
+      <path fill="url(#jade)" d="M0 311Q36 247 81 265L98 280L120 283Q164 312 167 395L183 412
+        Q227 455 250 409L272 365L282 355C300 348 277 293 320 260L343 249L362 251L369 245
+        C425 247 420 303 444 336L449 365L459 373C473 432 478 461 525 467
+        Q549 470 570 496L609 505L641 495C693 448 670 428 717 416Q746 406 767 448
+        L780 483L798 501Q814 530 869 533L934 573H0Z"/>
+      <path fill="#18575b" opacity=".64" d="M282 355Q307 356 315 325L305 367L336 326L363 282
+        L340 359L335 399L323 381L306 437L273 458L249 446L217 476L172 474L203 436Q234 445 250 409L272 365Z
+        M371 313L386 374L377 414L386 451L361 430L357 401L362 387L356 381Z"/>
+      <path fill="url(#moss)" d="M369 245C425 247 420 303 444 336L449 365L459 373C473 432 478 461 525 467
+        L486 471L447 436L436 419L419 401L412 353L415 334L402 298L398 275Z
+        M684 447L717 416Q746 406 767 448L780 483L798 501L809 521L782 510L761 480L745 442L731 428Z"/>
+      <path fill="#bacf90" opacity=".54" d="M402 322L410 374L424 413L414 408L401 368L399 352L392 329L398 342Z
+        M458 403L480 456L525 467L552 476L517 472L482 466L471 444Z"/>
+      <path fill="url(#jade)" d="M1092 538C1166 473 1124 380 1172 349L1186 339L1218 340L1250 359
+        Q1285 384 1298 318L1313 255L1321 220Q1330 169 1355 161L1370 145L1382 149L1398 141
+        L1415 149Q1455 166 1459 252L1476 279L1475 296Q1481 326 1504 306L1530 247Q1565 177 1600 183V572H962Z"/>
+      <path fill="#154e52" opacity=".65" d="M1401 173L1437 231L1439 296L1484 355L1486 407L1519 420L1456 423
+        L1407 335L1390 314L1407 282L1390 238L1402 262L1408 245Z
+        M1175 396L1192 369L1203 383L1207 410L1222 446L1214 483L1196 447L1186 405Z"/>
+      <path fill="url(#moss)" d="M1262 370Q1285 384 1298 318L1313 255L1321 220Q1330 169 1355 161
+        L1370 145L1382 149L1398 141L1415 149L1388 156L1366 174L1351 206L1341 223L1348 230
+        L1333 246L1336 284L1313 368L1313 396L1282 428L1263 468Z
+        M1090 535Q1135 474 1136 426Q1150 347 1186 339L1218 340L1231 352L1196 348L1170 385
+        L1166 412L1152 421L1151 460L1138 490Z"/>
+      <path fill="#72a872" opacity=".65" d="M1372 186L1369 262L1357 280L1344 341L1348 280L1361 243Z
+        M1340 308L1339 370L1351 390L1325 427L1330 394L1326 361Z"/>
+      <path fill="url(#ink)" d="M0 353Q73 351 135 426Q152 442 193 455C253 458 262 518 331 517
+        Q370 511 394 493Q433 463 476 510L496 519L541 516L583 539Q666 537 708 568L745 580H0Z
+        M1042 580Q1087 565 1131 553L1177 541L1202 526L1245 519C1302 477 1339 460 1382 474
+        Q1412 483 1436 397L1461 380L1468 359Q1520 267 1547 290Q1574 313 1600 267V580Z"/>
+      <path fill="#539061" opacity=".72" d="M1435 409L1456 393L1454 421L1440 439L1412 481L1461 383L1467 363
+        Q1528 263 1547 290L1521 298L1501 334L1486 346L1488 372L1470 380Z
+        M1292 490Q1352 460 1382 474L1351 477L1318 494L1304 521L1282 530Z"/>
+    </g>
+
+    <!-- A cormorant holds its head high above the bamboo. -->
+    <g id="bird" fill="#112f33">
+      <path d="M0 0L-11-8L-14-7Q-6-5 0-4L-8-23Q-11-37-19-34Q-29-33-33-26Q-29-37-18-40
+        Q-7-41-3-31Q2-19 8-19Q22-18 28-10L43-3L24-5Q16 1 3-3L9 5H4Z"/>
+      <path d="M-17-39Q-11-39-9-34L-14-37L-20-36Z" fill="#ebb966"/>
+    </g>
+    <g id="raft">
+      <path fill="#183b35" d="M-135-17Q-96-2-25-6L104-9Q128-10 148-29L128-4Q85 8-93 4Q-126-2-135-17Z"/>
+      <path fill="#d99143" d="M-134-17Q-90-4-13-9L97-12L129-18L145-28L137-19L117-11L86-8L-80-4L-113-8Z"/>
+      <path fill="#0d3032" d="M-96-10L-91-31Q-74-43-56-30L-55-9Z"/>
+      <path d="M-90-31Q-76-24-57-30M-75-34V-14" fill="none" stroke="#9d6a30" stroke-width="2"/>
+      <path d="M66-10L67-67L42-70M47-70V-55" fill="none" stroke="#183932" stroke-width="3"/>
+      <circle fill="url(#lantern)" cx="47" cy="-47" r="39"/>
+      <path d="M39-55H55L58-44L54-36H40L36-44Z" fill="#ff9243"/>
+      <path d="M42-54H52L54-43L51-37H43L40-45Z" fill="#ffe18b"/>
+      <path d="M39-57H55V-54H39ZM40-38H54V-35H40Z" fill="#482e23"/>
+      <use xlink:href="#bird" transform="translate(110 -16) scale(-.72 .72)"/>
+      <use xlink:href="#bird" transform="translate(-105 -12) scale(.53)"/>
+      <path d="M-6-55L-11-13L-24-9H-1L6-45L13-15L5-9H25L17-53Z" fill="#0c302f"/>
+      <path d="M-16-93L-10-113L6-109L8-101L11-96L8-95L7-91L1-91L3-84L-10-81Z" fill="#14312e"/>
+      <path d="M-9-98Q-1-88 5-90L22-52L14-26L-25-31L-19-64Z" fill="#a45828"/>
+      <path d="M-3-93L-16-91L-34-62L-26-62L-31-54L-16-59L-19-50L-9-55L-8-52L-1-56L16-51L13-58L23-56
+        L15-67L10-80Z" fill="#633e25"/>
+      <path d="M-10-94L2-92L13-82L21-69L14-72L4-80L6-72L-5-80L-8-87L-23-73L-16-90Z" fill="#e49638"/>
+      <path d="M-30-103L-9-118L19-106L9-103L-8-101Z" fill="#d89542"/>
+      <path d="M-30-103L-9-118L-6-104L19-106L10-102L-9-99Z" fill="#463a26"/>
+      <path d="M-12-119L-8-121L19-106L6-109Z" fill="#ffc65d"/>
+      <path d="M-5-77L-2-57L14-43L23-44L21-39L13-36L-8-49L-12-63Z" fill="#4a3020"/>
+      <path d="M4-82L25-69L37-80L41-76L26-58L7-67Z" fill="#2b3124"/>
+      <path d="M37-79L42-80L44-75L39-72Z" fill="#6b431d"/>
+      <path d="M72-158L-13 35" fill="none" stroke="#26382c" stroke-width="3"/>
+    </g>
+    <g id="swallow" fill="#174043">
+      <path d="M0 0Q-17-26-47-16Q-18-16-2 6L5 8Q15-12 42-17Q8-15 0 0Z"/>
+      <path d="M-3 3L-10 13L1 7L8 13L4 3Z"/>
+    </g>
+    <g id="sprig">
+      <path d="M0 0Q19-49 96-92Q37-54 0 0ZM14-26Q55-30 82-18Q41-20 14-26Z"/>
+      <path d="M23-38Q66-107 53-146Q48-73 23-38ZM47-62Q62-115 113-135Q94-97 47-62Z
+        M66-75Q119-104 163-85Q113-85 66-75ZM68-74Q118-77 146-42Q102-55 68-74Z
+        M39-53Q79-60 107-37Q65-40 39-53ZM65-24Q116-43 165-16Q119-23 65-24Z
+        M34-24Q61-21 89 22Q43-2 34-24ZM36-25Q79-33 121 4Q61-13 36-25Z"/>
+    </g>
+  </defs>
+
+  <path fill="url(#paper)" d="M0 0H1600V584H0Z"/>
+  <ellipse fill="url(#dawn)" cx="987" cy="320" rx="634" ry="394"/>
+  <circle fill="url(#pearl)" cx="969" cy="249" r="75"/>
+  <g fill="url(#fog)">
+    <path d="M482 214Q691 202 908 235L1078 242Q809 239 734 228Z"/>
+    <path d="M817 273Q1204 250 1458 207L1592 231Q1243 269 817 273Z"/>
+    <path d="M417 273Q682 302 971 296Q779 324 417 273Z"/>
+  </g>
+
+  <!-- Karst peaks disappear into the mist in three successive planes. -->
+  <path fill="url(#distant)" d="M327 447Q385 382 466 359L512 323Q551 308 604 338Q631 352 693 343Q760 343 780 300
+    C801 211 849 247 857 294L873 320L888 352Q913 361 922 339Q951 312 974 376L990 387
+    Q1039 383 1055 289L1076 263Q1105 242 1122 273L1149 325Q1163 330 1171 312L1195 264Q1242 203 1274 258
+    L1309 315L1377 349V548H327Z"/>
+  <path fill="url(#fog)" d="M357 376Q608 325 849 379Q946 353 1109 361Q1281 360 1550 308L1497 370
+    Q1238 404 1018 389Q696 408 357 376Z"/>
+  <path fill="url(#pale)" d="M124 446L264 378L382 351Q410 372 466 344L506 329C553 321 535 235 596 223
+    L616 214Q659 201 670 245L691 333L707 370Q749 384 760 373Q796 350 824 393L851 439Q873 461 887 435
+    Q899 415 915 417Q937 408 952 440L971 464Q1007 468 1024 418Q1039 397 1039 380Q1043 338 1085 350
+    L1110 358Q1124 375 1155 362L1208 313Q1255 280 1291 329L1414 389V548H124Z"/>
+  <path fill="#ecdb98" opacity=".63" d="M616 214Q659 201 670 245L691 333L707 370Q671 352 660 266L647 268
+    L652 301L639 286L631 251L631 233Z
+    M995 478L1024 418L1039 380Q1043 338 1085 350L1061 358L1047 403L1040 441Z"/>
+  <path fill="url(#fog)" d="M30 445Q379 394 712 441Q874 468 1057 421Q1238 388 1442 389L1328 432
+    L1141 459Q804 489 523 469Z"/>
+  <use xlink:href="#hills"/>
+  <g fill="url(#fog)">
+    <path d="M30 462Q288 428 554 494Q806 520 1018 484Q1220 448 1600 422V464
+      Q1289 476 1076 514Q668 553 286 482Z"/>
+    <path d="M170 511Q442 531 688 518L1029 537Q1203 508 1362 519L1143 557Q760 554 431 543Z"/>
+    <path d="M336 417Q588 401 798 470Q644 431 336 417ZM999 470Q1216 455 1438 379Q1236 468 999 470Z"/>
+  </g>
+  <path fill="#6b9978" opacity=".75" d="M570 556Q744 535 807 553L899 557Q979 563 1039 535Q1091 524 1145 545
+    L1253 577L1018 580L890 567L708 576Z"/>
+  <path fill="#173f47" d="M0 519Q167 512 236 542Q293 568 444 557L591 568L698 580H0Z
+    M1600 489Q1506 488 1441 530L1356 527Q1267 572 1142 568L1090 580H1600Z"/>
+
+  <!-- Sky and rock reflected in the river, softened by the current. -->
+  <path fill="url(#water)" d="M0 580H1600V900H0Z"/>
+  <path fill="url(#sunline)" d="M591 580H1323V1192H591Z"/>
+  <use xlink:href="#hills" transform="translate(0 996.44) scale(1 -.718)" opacity=".54"/>
+  <g fill="#ffefb0">
+    <path d="M815 590H1100L894 594ZM746 602H983L913 606ZM926 612H1136L992 616ZM809 625H1022L916 627Z
+      M946 642H1105L992 646ZM800 674H1053L944 678ZM901 704H1010L964 707ZM848 723H1052L1002 726Z"/>
+    <path opacity=".49" d="M332 618H650L521 620ZM587 636H802L698 639ZM1073 648H1361L1286 652ZM361 679H682L526 682Z
+      M682 732H938L823 735ZM768 755H1093L872 758ZM941 784H1142L1074 788ZM599 797H901L754 800Z"/>
+  </g>
+  <path fill="#174b4b" opacity=".66" d="M0 631H474L388 635ZM0 664H564L378 667ZM217 716H840L511 719Z
+    M1034 685H1592L1329 690ZM1197 633H1600L1391 636ZM565 822H1206L1018 833ZM0 770H651L378 776Z"/>
+
+  <g opacity=".68">
+    <use xlink:href="#swallow" transform="translate(810 169) scale(.45) rotate(12)"/>
+    <use xlink:href="#swallow" transform="translate(743 141) scale(.71) rotate(-12)"/>
+    <use xlink:href="#swallow" transform="translate(779 201) scale(.33) rotate(6)"/>
+    <use xlink:href="#swallow" transform="translate(1097 196) scale(.29) rotate(17)"/>
+    <use xlink:href="#swallow" transform="translate(1122 176) scale(.4) rotate(-11)"/>
+  </g>
+  <use xlink:href="#raft" transform="translate(904 675) scale(1.12 -.72)" opacity=".32"/>
+  <use xlink:href="#raft" transform="translate(904 675) scale(1.12)"/>
+  <path d="M735 674Q794 689 917 690Q805 694 735 674ZM962 681Q1041 676 1090 669Q1081 679 962 681Z
+    M930 698H982L960 701ZM949 718H981L957 721ZM924 709H967L948 712Z" fill="#ffe197"/>
+  <path fill="#165654" d="M764 705H903L874 709ZM878 736H989L941 739ZM819 761H942L857 765Z"/>
+
+  <!-- Reeds and bamboo at the water's edge. -->
+  <path fill="#124246" d="M1600 591Q1495 632 1405 612L1365 615Q1308 650 1188 659Q1429 661 1600 694Z
+    M0 591Q101 580 211 610L293 606L346 622L412 623L472 651L541 658L451 663L350 665L0 699Z"/>
+  <path fill="#0e353b" d="M0 710L115 695L186 714L222 707L301 744L369 744L467 795L548 806L694 900H0Z
+    M1600 685L1457 705L1322 734L1286 752L1189 777L1107 814L959 858L851 900H1600Z"/>
+  <g fill="#0d3538">
+    <use xlink:href="#sprig" transform="translate(1595 794) scale(-1.27 1.27)"/>
+    <use xlink:href="#sprig" transform="translate(1498 749) rotate(-18) scale(-.72 .83)"/>
+    <use xlink:href="#sprig" transform="translate(1307 766) rotate(15) scale(-.56 .56)"/>
+    <use xlink:href="#sprig" transform="translate(331 782) scale(.86)"/>
+    <use xlink:href="#sprig" transform="translate(251 759) rotate(-24) scale(.89)"/>
+    <use xlink:href="#sprig" transform="translate(133 744) scale(.84 1.43)"/>
+  </g>
+  <g fill="#092b33">
+    <path d="M0 757Q201 742 348 801Q541 836 654 900H0ZM1600 758Q1252 781 1055 900H1600Z"/>
+    <path d="M8 900Q66 545 228 450Q87 561 32 900ZM58 900Q97 690 298 650Q117 710 80 900Z"/>
+    <use xlink:href="#sprig" transform="translate(132 543) scale(1.32) rotate(6)"/>
+    <use xlink:href="#sprig" transform="translate(65 678) scale(1.24) rotate(25)"/>
+    <use xlink:href="#sprig" transform="translate(176 701) rotate(22) scale(1.66)"/>
+    <use xlink:href="#sprig" transform="translate(12 642) rotate(-26) scale(1.53)"/>
+    <use xlink:href="#sprig" transform="translate(375 827) rotate(13) scale(.92)"/>
+  </g>
+</svg>

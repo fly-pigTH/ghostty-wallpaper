@@ -1,0 +1,28 @@
+# Optional standalone profile for macOS. Run ./ghostbg init first.
+# Existing setup? Merge just the wallpaper block into your Ghostty config.
+
+theme = Catppuccin Mocha
+background = #101628
+foreground = #e4e9ff
+background-opacity = 0.93
+background-blur = 30
+palette = 8=#abb4d3
+minimum-contrast = 3
+
+# Wallpaper. This stable path is read once by each new terminal renderer.
+background-image = ~/.local/state/ghostty-wallpaper/next-image
+background-image-opacity = 0.37
+# Keep the credit visible when the window crops the photograph.
+background-image-position = bottom-right
+background-image-fit = cover
+background-image-repeat = false
+
+window-padding-x = 16
+window-padding-y = 12
+adjust-cell-height = 6%
+split-divider-color = #88c0a0
+macos-titlebar-style = transparent
+
+# Optional shortcuts. The native Cmd+N binding is unchanged.
+# keybind = cmd+shift+enter=toggle_split_zoom
+# keybind = global:cmd+option+shift+t=toggle_quick_terminal

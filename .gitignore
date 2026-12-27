@@ -1,0 +1,34 @@
+# Keep local galleries and personal images out of ordinary Git adds.
+/backgrounds/*
+!/backgrounds/.gitkeep
+/wallpapers/
+*.[jJ][pP][gG]
+*.[jJ][pP][eE][gG]
+*.[pP][nN][gG]
+*.[wW][eE][bB][pP]
+*.[hH][eE][iI][cC]
+*.[gG][iI][fF]
+*.zip
+*.[jJ][pP][gG].json
+*.[jJ][pP][eE][gG].json
+*.[pP][nN][gG].json
+# Only screenshots of the four original illustrations are public.
+!/examples/preview-en.png
+!/examples/preview-zh.png
+!/examples/picker-en.png
+!/examples/picker-zh.png
+/.build/
+
+# Machine-local state and editor artifacts.
+.DS_Store
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.env
+.env.*
+*.local
+*.swp
+*~
+/state/
+/next-image
+/lock

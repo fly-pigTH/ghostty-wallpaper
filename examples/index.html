@@ -1,0 +1,431 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Window Seat · Ghostty preview</title>
+<style>
+  :root {
+    color-scheme: light;
+    --ink: #172e38;
+    --muted: #56686d;
+    --line: #d8dbd5;
+    --teal: #18564f;
+    --paper: #f8f7f2;
+    font: 14px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    color: var(--ink);
+    background: var(--paper);
+  }
+  * { box-sizing: border-box }
+  body {
+    margin: 0; min-height: 100svh; display: grid; place-items: center;
+    grid-template-columns: minmax(0, 1fr); padding: clamp(20px, 3svh, 40px) 5vw;
+  }
+  main {
+    display: grid; align-items: center; width: min(100%, 1140px, max(780px, calc(177.78svh - 526px)));
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    grid-template-areas: "brand language actions" "window window window" "tools tools tools"
+                         "scenes scenes scenes" "foot foot foot";
+  }
+  header, .actions, button, .tools, .styles, label, footer, .keys {
+    display: flex; align-items: center;
+  }
+  button, input { margin: 0; color: inherit; font: inherit; cursor: pointer; touch-action: manipulation }
+  button {
+    border: 0; background: transparent; padding: 0; white-space: nowrap; font-weight: 550;
+    min-height: 42px; justify-content: center; gap: 8px; border-radius: 8px;
+    transition: background-color .16s, color .16s, transform .16s;
+  }
+  button:disabled { opacity: .32; cursor: default }
+  button:enabled:active { transform: translateY(1px) }
+  :focus-visible { outline: 3px solid #217d91; outline-offset: 4px }
+  button svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
+  header { grid-area: brand; gap: 15px }
+  header svg { width: 43px; flex: none }
+  h1 {
+    margin: 0; font: 500 clamp(34px, 4vw, 46px)/1 "Baskerville", "Georgia", serif;
+    letter-spacing: -.047em;
+  }
+  h1:lang(zh) { font: 600 37px/1.15 "Songti SC", "STSong", serif; letter-spacing: .06em }
+  p { margin: 5px 0 0; font-size: 15px; color: var(--muted) }
+  #language { grid-area: language; color: var(--muted); font-size: 13px; padding: 0 10px }
+  .actions { grid-area: actions; gap: 4px }
+  .actions::before { content: ""; margin: 0 15px 0 11px; height: 24px; border-left: 1px solid var(--line) }
+  .arrow { width: 42px; border-radius: 50% }
+  .arrow svg { width: 21px; height: 21px }
+  #next { background: var(--ink); color: white; padding: 0 18px; margin-left: 12px; border-radius: 24px }
+  .window {
+    grid-area: window; position: relative; isolation: isolate; overflow: hidden;
+    margin-top: 22px; container-type: inline-size; width: 100%; aspect-ratio: 16/9; min-height: 310px;
+    background: #101628; color: #e4e9ff; border-radius: 15px;
+    box-shadow: 0 14px 36px -14px #101c363d, 0 3px 8px #101c361a;
+  }
+  .window::after {
+    content: ""; position: absolute; inset: 0; border: 1px solid #ffffff1f;
+    border-radius: inherit; pointer-events: none;
+  }
+  #view { position: absolute; inset: 0; z-index: -1; opacity: var(--opacity, .37) }
+  .landscape, .landscape img, .landscape::after { position: absolute; inset: 0; width: 100%; height: 100% }
+  .landscape img { object-fit: cover; object-position: right bottom; opacity: 0; transition: opacity .32s ease }
+  .landscape img.visible { opacity: 1 }
+  .landscape::after {
+    content: ""; background: radial-gradient(ellipse 76% 80% at 5% 4%, #050b1d43, #050b1d21 52%, transparent 95%);
+    transition: opacity .24s;
+  }
+  #view:not([data-look="comfort"]) .landscape::after { opacity: 0 }
+  #view[data-look="focus"] .landscape { filter: brightness(.55) saturate(.78) }
+  #view[data-look="focus"] .signature { opacity: .62 }
+  #view[data-look="vivid"] .landscape { filter: brightness(1.2) contrast(.86) saturate(1.14) }
+  .signature {
+    position: absolute; bottom: 4%; right: 3.2%; text-align: right; color: #fffbf1;
+    font: 500 max(12px, 1.44cqw)/1.45 "Avenir Next", system-ui, sans-serif;
+    text-shadow: 0 1px 4px #02050c;
+  }
+  .signature::before {
+    content: ""; position: absolute; inset: -50% -60%; z-index: -1;
+    background: radial-gradient(ellipse, #0508109c, #0508106e 44%, transparent 70%);
+  }
+  .locator {
+    position: absolute; right: 0; bottom: calc(100% + max(6px, 1cqw));
+    width: max(87px, 14.3cqw); aspect-ratio: 1000 / 480; pointer-events: none;
+    filter: drop-shadow(0 0 2px #02060cbf);
+  }
+  .locator::before {
+    content: ""; position: absolute; inset: -45% -35%;
+    background: radial-gradient(ellipse, #050e1bc0, #050e1b8c 38%, transparent 70%);
+  }
+  .locator img, .locator svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible }
+  .locator img { opacity: .82 }
+  #country { font-size: .86em; letter-spacing: .2em; color: #ffe4b2 }
+  #country:lang(zh) { font-size: 1em; letter-spacing: .055em }
+  #country::before {
+    content: "✦"; display: inline-block; width: 3.1em; margin-right: .7em; text-align: left;
+    background: linear-gradient(currentColor, currentColor) right center / 1.9em 1px no-repeat;
+  }
+  #place {
+    font: bold max(32px, 4.95cqw)/1.19 "Snell Roundhand", "Apple Chancery", "URW Chancery L", cursive;
+    word-spacing: .1em;
+  }
+  .titlebar {
+    position: relative; text-align: center; background: #070e2161; color: #ffffffdb;
+    font: 500 13px/38px system-ui, sans-serif; border-bottom: 1px solid #ffffff12;
+  }
+  .titlebar::before {
+    content: ""; position: absolute; left: 15px; top: 13px; width: 12px; height: 12px; border-radius: 50%;
+    background: #ff5f57; box-shadow: 20px 0 #febc2e, 40px 0 #28c840;
+  }
+  #number { position: absolute; right: 16px; font-size: 12px; color: #ffffffb8; font-variant-numeric: tabular-nums }
+  .shell {
+    padding: 2.4cqw 2.9cqw; font: 500 clamp(13px, 1.76cqw, 20px)/1.6 Menlo, Consolas, monospace;
+    text-shadow: 0 1px 3px #050914, 0 0 7px #050914;
+  }
+  .prompt { color: #94e2d5 }
+  .prompt::after { content: " ❯ "; color: #a6e3a1 }
+  .cursor { display: inline-block; height: 1.2em; width: .6em; vertical-align: -.23em; background: #f5e0dc }
+  #credit { margin-bottom: .82em; white-space: pre-wrap }
+  .scenic #view { opacity: 1 }
+  .scenic #view[data-look] .landscape { filter: none }
+  .scenic .landscape::after, .scenic .signature, .scenic .titlebar, .scenic .shell { visibility: hidden }
+  .tools { grid-area: tools; justify-content: space-between; margin: 16px 0; gap: 12px }
+  .styles { padding: 3px; background: #eaece6; border-radius: 10px; gap: 2px }
+  .styles button { font-size: 13px; min-height: 34px; padding: 0 16px; color: var(--muted) }
+  .styles button[aria-pressed="true"] {
+    color: var(--teal); background: white; box-shadow: 0 1px 4px #10281e1c; font-weight: 650;
+  }
+  label { gap: 12px; font-size: 13px; color: var(--muted); cursor: pointer }
+  input { width: clamp(120px, 14vw, 180px); height: 34px; accent-color: var(--teal) }
+  input:disabled { cursor: default }
+  output { width: 4ch; text-align: right; font-variant-numeric: tabular-nums; color: var(--ink) }
+  #scenery { padding: 0 10px; color: var(--teal); font-size: 13px }
+  #scenery svg { width: 20px; height: 20px }
+  #scenery[aria-pressed="true"] { background: var(--teal); color: #fff }
+  #scenes { grid-area: scenes; display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 14px }
+  .scene {
+    position: relative; isolation: isolate; overflow: hidden; background: var(--ink);
+    height: clamp(74px, 9.4svh, 105px); border-radius: 9px; justify-content: start; align-items: end;
+    padding: 0 13px 10px; color: white; font-size: 14px; letter-spacing: .01em; text-shadow: 0 1px 4px #02061999;
+  }
+  .scene img, .scene::after { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1 }
+  .scene img { object-fit: cover; object-position: center 40%; transition: transform .32s }
+  .scene::after { content: ""; background: linear-gradient(180deg, transparent 25%, #050e249e 100%) }
+  .scene[aria-pressed="true"] { box-shadow: 0 0 0 3px var(--paper), 0 0 0 5px var(--teal) }
+  .scene:focus-visible { outline-offset: 6px }
+  footer { grid-area: foot; margin-top: 19px; color: var(--muted); justify-content: space-between; font-size: 12px }
+  .keys { gap: 5px }
+  kbd { min-width: 22px; text-align: center; border: 1px solid var(--line); border-radius: 5px; font: inherit }
+  .keys span { margin-left: 3px }
+  @media (hover: hover) {
+    button:enabled:hover { background-color: #dfe7e3; color: var(--teal) }
+    #next:hover { background: var(--teal); color: white }
+    .scene:enabled:hover { color: white }
+    .scene:hover img { transform: scale(1.05) }
+  }
+  @media (max-width: 800px) {
+    header { gap: 10px }
+    header svg { width: 35px }
+    p { font-size: 13px }
+    .actions::before { margin: 0 7px 0 4px }
+    #next { padding: 0 14px; margin-left: 6px }
+    .styles button { padding: 0 12px }
+    label { gap: 8px }
+    #scenes { gap: 11px }
+    .scene { padding: 0 10px 8px; font-size: 13px }
+  }
+  @media (max-width: 685px) {
+    body { padding: 20px max(15px, 4.5vw) }
+    main {
+      grid-template-columns: minmax(0,1fr) auto;
+      grid-template-areas: "brand language" "window window" "actions actions" "tools tools" "scenes scenes" "foot foot";
+    }
+    h1, h1:lang(zh) { font-size: 31px }
+    header svg { width: 32px }
+    #language { padding: 0 4px; gap: 6px }
+    .window { margin-top: 17px; min-height: 295px }
+    .landscape img { object-position: 64% center }
+    .titlebar { font-size: 12px; line-height: 34px }
+    .titlebar::before { width: 10px; height: 10px; top: 12px; left: 12px; box-shadow: 16px 0 #febc2e, 32px 0 #28c840 }
+    #number { font-size: 10px; right: 12px }
+    .shell { padding: 15px 16px }
+    .signature { right: 16px; bottom: 14px }
+    .actions { margin-top: 16px; gap: 10px }
+    .actions::before { display: none }
+    .arrow { border: 1px solid var(--line) }
+    #next { margin-left: auto }
+    .tools { display: grid; grid-template-columns: auto auto; gap: 6px; margin: 14px 0 12px }
+    .styles button { min-height: 36px; flex: auto; padding: 0 10px }
+    #scenery { grid-row: 1; grid-column: 2; padding: 0 5px }
+    label { grid-row: 2; grid-column: span 2; gap: 14px }
+    input { flex: 1; min-width: 0 }
+    #scenes { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px }
+    .scene { height: clamp(68px, 20vw, 96px) }
+    footer { margin-top: 16px }
+  }
+  @media (max-width: 390px) {
+    header svg, #language svg { display: none }
+    #scenery { gap: 4px }
+    .styles button { font-size: 12px; padding: 0 7px }
+    .keys { display: none }
+  }
+  @media (max-width: 335px) {
+    #scenery svg { display: none }
+    #number { display: none }
+    .styles button { padding: 0 6px }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important }
+    button, .scene img { transform: none !important }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <svg aria-hidden="true" viewBox="0 0 44 62">
+      <defs><clipPath id="porthole"><rect x="5" y="5" width="34" height="52" rx="17"/></clipPath></defs>
+      <rect x="1" y="1" width="42" height="60" rx="21" fill="none" stroke="#173f4b" stroke-width="2"/>
+      <g clip-path="url(#porthole)">
+        <path fill="#afd3db" d="M5 5H39V57H5Z"/>
+        <circle cx="27" cy="20" r="7" fill="#ffe4a5"/>
+        <path fill="#4d8995" d="M5 36 17 23 29 37 39 34V57H5Z"/>
+        <path fill="#fff9e6" d="M12 28.4 17 23 22 28.8 18 27 16 29 15 27Z"/>
+        <path fill="#214c5c" d="M5 37 14 39 31 29 40 33V57H5Z"/>
+        <path fill="#fcc68a" d="M5 40H39V45H5Z"/>
+        <path fill="#173f4b" d="M4 42 21 44 39 41V57H5Z"/>
+      </g>
+    </svg>
+    <div><h1 id="name">Window Seat</h1><p id="tagline">See the world while you code.</p></div>
+  </header>
+  <button id="language" lang="zh-CN">
+    <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.1" ry="9.5"/><path d="M3 12h18"/></svg>
+    <span>简体中文</span>
+  </button>
+  <div class="actions">
+    <button id="back" class="arrow" aria-keyshortcuts="ArrowLeft" disabled>
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg>
+    </button>
+    <button id="forward" class="arrow" disabled>
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
+    </button>
+    <button id="next">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></svg>
+      <span>New window</span>
+    </button>
+  </div>
+  <section class="window" aria-labelledby="simulation" aria-describedby="credit">
+    <div id="view" data-look="comfort" aria-hidden="true">
+      <div class="landscape">
+        <img class="visible" src="fuji.svg" alt="">
+        <img src="cappadocia.svg" alt="">
+        <img src="guilin.svg" alt="">
+        <img src="lofoten.svg" alt="">
+      </div>
+      <div class="signature">
+        <div class="locator">
+          <img src="world.svg" alt="">
+          <svg viewBox="0 0 1000 480">
+            <g id="marker">
+              <circle r="42" fill="none" stroke="#ffe6a6" stroke-width="8"/>
+              <circle r="32" fill="#171c2b"/>
+              <circle r="23" fill="#ffa133"/>
+            </g>
+          </svg>
+        </div>
+        <div id="country"></div><div id="place" lang="en"></div><div id="artist"></div>
+      </div>
+    </div>
+    <div class="titlebar">window-seat — zsh<span id="number"></span></div>
+    <div class="shell">
+      <div><span class="prompt">~</span>ghostbg credit</div>
+      <div id="credit"></div>
+      <span class="prompt">~</span><span class="cursor"></span>
+    </div>
+  </section>
+  <div class="tools">
+    <div class="styles" role="group">
+      <button data-style="focus">Focus</button>
+      <button data-style="comfort" aria-pressed="true">Comfort</button>
+      <button data-style="vivid">Vivid</button>
+    </div>
+    <label><span id="opacityLabel">Image opacity</span>
+      <input id="opacity" type="range" min="0" max="100" value="37" aria-labelledby="opacityLabel">
+      <output id="value" for="opacity">37%</output>
+    </label>
+    <button id="scenery" aria-pressed="false">
+      <svg aria-hidden="true" viewBox="0 0 24 24">
+        <rect x="2" y="4" width="20" height="16" rx="3"/><circle cx="8" cy="9" r="1.7"/>
+        <path d="m2 17 5-4 4 3 5-7 6 8"/>
+      </svg>
+      <span>Art only</span>
+    </button>
+  </div>
+  <div id="scenes" role="group"></div>
+  <footer>
+    <span id="simulation">Ghostty simulation</span>
+    <span class="keys"><kbd>←</kbd><kbd>→</kbd><span id="hint">Browse windows</span></span>
+  </footer>
+  <div id="status" class="sr-only" role="status" aria-atomic="true"></div>
+</main>
+<script>
+  const get = id => document.getElementById(id);
+  const scenes = [
+    ['fuji', 'Mount Fuji', 'Japan', '富士山', '日本', 35.36, 138.73],
+    ['cappadocia', 'Cappadocia', 'Türkiye', '卡帕多奇亚', '土耳其', 38.65, 34.86],
+    ['guilin', 'Li River', 'Yangshuo, China', '漓江', '中国阳朔', 24.78, 110.5],
+    ['lofoten', 'Lofoten', 'Norway', '罗弗敦群岛', '挪威', 68.33, 14.67]
+  ];
+  const looks = {
+    focus: ['Focus', '专注'], comfort: ['Comfort', '舒适'], vivid: ['Vivid', '鲜明']
+  };
+  const frame = document.querySelector('.window');
+  const images = document.querySelectorAll('.landscape img');
+  const styles = document.querySelectorAll('[data-style]');
+  const windows = [0];
+  let position = 0;
+  let zh = /^zh/i.test(navigator.language);
+  let scenic = false;
+  const t = (english, chinese) => zh ? chinese : english;
+  const thumbnails = scenes.map(([id], index) => {
+    const button = document.createElement('button');
+    button.className = 'scene';
+    button.dataset.scene = id;
+    button.append(images[index].cloneNode(), document.createElement('span'));
+    button.onclick = () => {
+      if (windows[position] !== index) openScene(index);
+    };
+    get('scenes').append(button);
+    return button;
+  });
+
+  function render() {
+    const selected = windows[position];
+    const [, place, country, placeZh, countryZh, latitude, longitude] = scenes[selected];
+    // Same projection as Sources/Locator.swift. SVG y increases southward.
+    const lat = latitude / 90;
+    const x = 500 + 500 * (longitude / 180) * (1 - .31 * lat * lat);
+    get('marker').setAttribute('transform', 'translate(' + x + ' ' + 240 * (1 - lat) + ')');
+    const location = t(place + ' · ' + country, placeZh + ' · ' + countryZh);
+    const artist = t('Art by Window Seat', '插画  Window Seat');
+    const number = t('Window ', '窗口 ') + String(position + 1).padStart(2, '0');
+    document.documentElement.lang = t('en', 'zh-CN');
+    document.title = t('Window Seat · Ghostty preview', '靠窗位 · Ghostty 预览');
+    get('name').textContent = t('Window Seat', '靠窗位');
+    get('tagline').textContent = t('See the world while you code.', '写代码的时候，去看看这个世界。');
+    get('language').lang = t('zh-CN', 'en');
+    get('language').querySelector('span').textContent = t('简体中文', 'English');
+    get('simulation').textContent = t('Ghostty simulation', 'Ghostty 模拟预览');
+    get('hint').textContent = t('Browse windows', '切换窗口');
+    get('number').textContent = number;
+    get('country').textContent = zh ? location : country.toUpperCase();
+    get('place').textContent = place;
+    get('artist').textContent = artist;
+    get('credit').textContent = location + '\n' + artist;
+    get('next').querySelector('span').textContent = t('New window', '新建窗口');
+    get('back').disabled = position === 0;
+    get('forward').disabled = position === windows.length - 1;
+    get('back').title = t('Previous window', '上个窗口');
+    get('forward').title = t('Forward', '前进');
+    get('back').setAttribute('aria-label', get('back').title);
+    get('forward').setAttribute('aria-label', get('forward').title);
+    get('scenes').setAttribute('aria-label', t('Choose a destination', '选择目的地'));
+    thumbnails.forEach((button, i) => {
+      const [, en, region, cn, area] = scenes[i];
+      button.querySelector('span').textContent = t(en, cn);
+      button.title = t(en + ' · ' + region, cn + ' · ' + area);
+      button.setAttribute('aria-pressed', i === selected);
+      images[i].classList.toggle('visible', i === selected);
+    });
+    document.querySelector('.styles').setAttribute('aria-label', t('Wallpaper style', '壁纸风格'));
+    styles.forEach(button => {
+      button.textContent = t(...looks[button.dataset.style]);
+      button.setAttribute('aria-pressed', button.dataset.style === get('view').dataset.look);
+      button.disabled = scenic;
+    });
+    get('opacityLabel').textContent = t('Image opacity', '图片不透明度');
+    get('opacity').disabled = scenic;
+    frame.classList.toggle('scenic', scenic);
+    get('scenery').setAttribute('aria-pressed', scenic);
+    get('scenery').querySelector('span').textContent = scenic ? t('Terminal', '回到终端') : t('Art only', '只看风景');
+    get('scenery').title = scenic ? t('Return to the terminal (Esc)', '回到终端（Esc）') : t('View the illustration', '查看完整插画');
+    get('status').textContent = [number, location, scenic ? t('Art only', '只看风景') : t(...looks[get('view').dataset.look])].join(' · ');
+  }
+
+  function openScene(index) {
+    windows.splice(position + 1);
+    windows.push(index);
+    position++;
+    render();
+  }
+  function move(step) {
+    if (position + step < 0) return;
+    if (position + step >= windows.length) return get('next').click();
+    position += step;
+    render();
+  }
+  get('next').onclick = () => openScene((windows[position] + 1) % scenes.length);
+  get('back').onclick = () => move(-1);
+  get('forward').onclick = () => move(1);
+  get('language').onclick = () => { zh = !zh; render() };
+  get('scenery').onclick = () => { scenic = !scenic; render() };
+  styles.forEach(button => {
+    button.onclick = () => { get('view').dataset.look = button.dataset.style; render() };
+  });
+  get('opacity').oninput = () => {
+    get('view').style.setProperty('--opacity', get('opacity').value / 100);
+    get('value').textContent = get('opacity').value + '%';
+  };
+  document.addEventListener('keydown', event => {
+    if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    if (event.key === 'Escape' && scenic) return get('scenery').click();
+    if (event.target === get('opacity')) return;
+    if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+      event.preventDefault();
+      move(event.key === 'ArrowLeft' ? -1 : 1);
+    }
+  });
+  render();
+  get('opacity').oninput();
+</script>
+</body>
+</html>
