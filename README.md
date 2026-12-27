@@ -6,7 +6,10 @@
 
 Run your tests at the foot of Mount Fuji. Press **⌘ N** to check the logs under the balloons of Cappadocia. Switch back and the mountain is still there.
 
-![Window Seat’s interactive preview of a Ghostty terminal](examples/preview-en.png)
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="examples/preview-en.png">
+  <img src="examples/preview-en.gif" alt="Four Ghostty scenes in rotation, with a location marker for each destination" width="900">
+</picture>
 
 **Where am I?** Look for the amber dot on the small world map above the caption. It marks the general area of the scene. The renderer draws it into the background, leaving every terminal row available. Open `ghostbg pick` for a brighter view of the map.
 
